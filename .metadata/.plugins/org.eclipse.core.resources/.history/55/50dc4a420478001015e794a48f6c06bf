@@ -1,0 +1,19 @@
+package pages;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+
+public class SearchResultPage {
+    WebDriver driver;
+
+    
+    By firstProduct = By.xpath("(//*[text()='Whirlpool 184 L 5 Star Direct-Cool Single Door Refrigerator with Intellisense Inverter Compressor (205 WDE ROY 5S Inv SAPPHIRE SPRING-Z)");
+
+    public SearchResultPage(WebDriver driver) {
+        this.driver = driver;
+    }
+
+    public void clickFirstProduct() {
+        driver.findElement(firstProduct).click();
+    }
+}

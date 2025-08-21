@@ -1,0 +1,19 @@
+package pages;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+
+public class SearchResultPage {
+    WebDriver driver;
+
+    // First product from search results
+    By firstProduct = By.xpath("//*[text()='Acer 190L 2 Star Direct-Cool Single Door Refrigerator (AiSense, AR190AD2FWSD, Wine Solid)']");
+
+    public SearchResultPage(WebDriver driver) {
+        this.driver = driver;
+    }
+
+    public void clickFirstProduct() {
+        driver.findElement(firstProduct).click();
+    }
+}

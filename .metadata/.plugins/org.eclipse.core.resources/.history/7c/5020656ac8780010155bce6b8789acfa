@@ -1,0 +1,40 @@
+package tests;
+
+import org.testng.annotations.DataProvider;
+import org.testng.annotations.Test;
+import pages.HomePage;
+import pages.ProductPage;
+import utils.BaseTest;
+import utils.ExcelUtils;
+
+import java.util.ArrayList;
+
+public class AmazonTest extends BaseTest {
+
+    @DataProvider(name = "productData")
+    public Object[][] getProducts() {
+        return ExcelUtils.getExcelData("C:\\Users\\Admin\\eclipse-workspace\\demo1\\resources\\products.xlsx");
+    }
+
+    @Test(dataProvider = "productData")
+    public void searchAndAddToCart(String productName) {
+        HomePage home = new HomePage(driver);
+        ProductPage product = new ProductPage(driver);
+
+        home.searchProduct(productName);
+
+        // First product click
+        product.openFirstProduct();
+
+        // Switch to new tab
+        ArrayList<String> tabs = new ArrayList<>(driver.getWindowHandles());
+        driver.switchTo().window(tabs.get(1));
+
+        // Add to cart
+        product.clickAddToCart();
+
+        // Close product tab & back to home
+        driver.close();
+        driver.switchTo().window(tabs.get(0));
+    }
+}

@@ -1,0 +1,23 @@
+package pages;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+
+public class ProductPage {
+    WebDriver driver;
+
+    By addToCartBtn = By.id("(//input[@id='add-to-cart-button'])[2]");
+    By amazonLogo = By.id("nav-logo-sprites");
+
+    public ProductPage(WebDriver driver) {
+        this.driver = driver;
+    }
+
+    public void addToCart() {
+        driver.findElement(addToCartBtn).click();
+    }
+
+    public void goToHomePage() {
+        driver.findElement(amazonLogo).click();
+    }
+}

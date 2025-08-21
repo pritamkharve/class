@@ -1,0 +1,69 @@
+package pages;
+
+import org.openqa.selenium.*;
+import org.openqa.selenium.support.ui.*;
+
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+
+public class ProductPage {
+    private WebDriver driver;
+    private WebDriverWait wait;
+
+    private By addToCartBtn = By.id("add-to-cart-button");
+
+    // Common post-Add-to-Cart elements Amazon shows
+    private By protectionNoThanks = By.id("attachSiNoCoverage");                 // "No Thanks" on warranty modal
+    private By sideSheetClose = By.id("attach-close_sideSheet-link");            // close side sheet
+    private By addedToCartMsg = By.id("attach-added-to-cart-message");           // "Added to Cart" text container
+    private By addedToCartText = By.xpath("//*[contains(text(),'Added to Cart') or contains(text(),'Added to your cart')]");
+
+    public ProductPage(WebDriver driver) {
+        this.driver = driver;
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(25));
+    }
+
+    /** Switch to the newest tab if a new one opened */
+    public void switchToNewestTab() {
+        List<String> all = new ArrayList<>(driver.getWindowHandles());
+        driver.switchTo().window(all.get(all.size() - 1));
+    }
+
+    public void addToCartRobust() {
+        // Scroll and click Add to Cart
+        WebElement btn = wait.until(ExpectedConditions.visibilityOfElementLocated(addToCartBtn));
+        ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block:'center'});", btn);
+        wait.until(ExpectedConditions.elementToBeClickable(btn)).click();
+
+        // Try handling optional popups/sheets
+        waitShortAndClickIfPresent(protectionNoThanks, 4);
+        waitShortAndClickIfPresent(sideSheetClose, 3);
+
+        // Confirmation (either id or generic text)
+        wait.until(ExpectedConditions.or(
+                ExpectedConditions.visibilityOfElementLocated(addedToCartMsg),
+                ExpectedConditions.visibilityOfElementLocated(addedToCartText)
+        ));
+    }
+
+    private void waitShortAndClickIfPresent(By locator, int timeoutSec) {
+        try {
+            WebDriverWait shortWait = new WebDriverWait(driver, Duration.ofSeconds(timeoutSec));
+            WebElement el = shortWait.until(ExpectedConditions.elementToBeClickable(locator));
+            el.click();
+        } catch (TimeoutException ignored) {
+            // element not shown; ignore
+        }
+    }
+
+	public void goToHomePage() {
+		// TODO Auto-generated method stub
+		
+	}
+
+	public void scrollAndAddToCart() {
+		// TODO Auto-generated method stub
+		
+	}
+}

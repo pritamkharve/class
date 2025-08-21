@@ -1,0 +1,30 @@
+package pages;
+
+ 
+
+	import org.openqa.selenium.By;
+	import org.openqa.selenium.WebDriver;
+	import java.util.ArrayList;
+
+	public class ProductPage {
+	    WebDriver driver;
+
+	    By firstProduct = By.className("//h2[@aria-label='Sponsored Ad - 2022 Apple MacBook Air Laptop with M2 chip: 13.6-inch Liquid Retina Display, 16GB RAM, 256GB SSD Storage, Backlit Keyboard, 1080p FaceTime HD Camera. Works with iPhone and iPad; Silver']//span[contains(text(),'2022 Apple MacBook Air Laptop with M2 chip: 13.6-i')]");
+	    By selectproduct=By.xpath("//span[contains(text(),'iPhone 15')]");
+	    By addToCart = By.id("add-to-cart-button");
+
+	    public ProductPage(WebDriver driver) {
+	        this.driver = driver;
+	    }
+ 	    public void clickFirstProduct() {
+	        driver.findElement(firstProduct).click();
+	        ArrayList<String> tabs = new ArrayList<>(driver.getWindowHandles());
+	        driver.switchTo().window(tabs.get(1)); // Switch to new tab
+	    }
+
+	    public void addToCart() {
+	//        driver.findElement(addToCart).click();
+	    }
+	}
+
+

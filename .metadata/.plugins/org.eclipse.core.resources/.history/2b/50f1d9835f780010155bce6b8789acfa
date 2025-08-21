@@ -1,0 +1,70 @@
+package tests;
+
+ import org.openqa.selenium.*;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.support.ui.*;
+import org.testng.Assert;
+import org.testng.annotations.*;
+import pages.HomePage;
+ import pages.ProductPage;
+import pages.ResultPage;
+import utils.ExcelUtils;
+
+import java.time.Duration;
+
+public class AmazonTest {
+    private WebDriver driver;
+    private WebDriverWait wait;
+
+    @BeforeClass
+    public void setup() {
+        WebDriverManager.chromedriver().setup();
+        driver = new ChromeDriver();
+        driver.manage().window().maximize();
+        wait = new WebDriverWait(driver, Duration.ofSeconds(20));
+    }
+
+    @AfterClass(alwaysRun = true)
+    public void tearDown() {
+        if (driver != null) driver.quit();
+    }
+
+    @DataProvider(name = "products")
+    public Object[][] products() {
+        // Place the Excel file at: <project-root>/testdata/products.xlsx
+        return ExcelUtils.readColumn("testdata/products.xlsx", "Sheet1", 0);
+    }
+
+    private int cartCount() {
+        try {
+            String txt = driver.findElement(By.id("nav-cart-count")).getText().trim();
+            return Integer.parseInt(txt.isEmpty() ? "0" : txt);
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    @Test(dataProvider = "products")
+    public void addToCartTest(String keyword) {
+        // Guard against empty data rows
+        Assert.assertTrue(keyword != null && !keyword.isBlank(), "Excel provided an empty product name.");
+
+        HomePage home = new HomePage(driver);
+        ResultPage results = new ResultPage(driver);
+        ProductPage product = new ProductPage(driver);
+
+        home.open();
+        int before = cartCount();
+
+        home.searchFor(keyword);
+        results.clickFirstResult();
+
+        product.switchToNewTabIfOpened();
+        product.addToCart();
+
+        // Wait until cart count increases
+        wait.until(d -> cartCount() > before);
+        int after = cartCount();
+        Assert.assertTrue(after > before, "Cart count did not increase after adding to cart.");
+    }
+}

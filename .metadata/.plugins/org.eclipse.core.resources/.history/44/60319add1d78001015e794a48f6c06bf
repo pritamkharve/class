@@ -1,0 +1,39 @@
+package tests;
+
+import org.testng.annotations.DataProvider;
+import org.testng.annotations.Test;
+import pages.HomePage;
+import pages.SearchResultsPage;
+import pages.ProductPage;
+import utils.ExcelUtils;
+
+public class AmazonTest extends BaseTest {
+
+    @DataProvider(name = "productsData")
+    public Object[][] productsData() {
+        String filePath = System.getProperty("user.dir") + "\\testdata\\products.xlsx";
+        return ExcelUtils.getExcelData(filePath, "Sheet1");   // expects header "Product"
+    }
+
+    @Test(dataProvider = "productsData")
+    public void search_AddToCart_thenBackHome(String productName) {
+        HomePage home = new HomePage(driver);
+        SearchResultPage results = new SearchResultPage(driver);
+        ProductPage product = new ProductPage(driver);
+
+        // 1) Search
+        home.search(productName);
+
+        // 2) Open first product
+        results.clickFirstResult();
+
+        // 3) Switch to product tab (if new tab opened)
+        product.switchToNewestTab();
+
+        // 4) Add to cart (robust: scroll, waits, popups)
+        product.addToCartRobust();
+
+        // 5) Return to Homepage for next iteration
+        home.openHome();  // or home.clickLogoToHome();
+    }
+}

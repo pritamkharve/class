@@ -1,0 +1,22 @@
+package pages;
+
+import org.openqa.selenium.*;
+import org.openqa.selenium.JavascriptExecutor;
+
+public class ProductPage {
+    WebDriver driver;
+
+    By addToCartBtn = By.id("add-to-cart-button");
+
+    public ProductPage(WebDriver driver) {
+        this.driver = driver;
+    }
+
+    public void scrollAndAddToCart() throws InterruptedException {
+        WebElement addCart = driver.findElement(addToCartBtn);
+        ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView(true);", addCart);
+        Thread.sleep(1000);
+        addCart.click();
+        Thread.sleep(2000); // Wait for add to cart confirmation
+    }
+}

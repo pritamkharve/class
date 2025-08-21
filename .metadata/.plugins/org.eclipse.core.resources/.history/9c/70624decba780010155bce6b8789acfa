@@ -1,0 +1,37 @@
+package utils;
+
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import java.io.*;
+import java.nio.file.*;
+
+public class ExcelUtils {
+
+    public static Object[][] readColumn(String relativePath, String sheetName, int columnIndex) {
+        String absPath = Paths.get(System.getProperty("user.dir"), relativePath).toString();
+        try (FileInputStream fis = new FileInputStream(absPath);
+             Workbook wb = new XSSFWorkbook(fis)) {
+
+            Sheet sheet = wb.getSheet(sheetName);
+            if (sheet == null) sheet = wb.getSheetAt(0);
+
+            int rows = sheet.getPhysicalNumberOfRows();
+            if (rows <= 1) return new Object[][]{{""}}; // only header present
+
+            Object[][] data = new Object[rows - 1][1];
+            for (int i = 1; i < rows; i++) {
+                Row r = sheet.getRow(i);
+                if (r == null) { data[i - 1][0] = ""; continue; }
+                Cell c = r.getCell(columnIndex, Row.MissingCellPolicy.CREATE_NULL_AS_BLANK);
+                c.setCellType(CellType.STRING);
+                data[i - 1][0] = c.getStringCellValue().trim();
+            }
+            return data;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            // Fallback single empty row so test still runs and shows message
+            return new Object[][]{{""}};
+        }
+    }
+}

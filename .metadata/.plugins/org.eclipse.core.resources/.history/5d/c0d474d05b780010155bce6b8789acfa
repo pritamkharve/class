@@ -1,0 +1,55 @@
+package tests;
+
+import org.openqa.selenium.*;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.testng.Assert;
+import org.testng.annotations.*;
+import utils.ExcelUtils;
+
+import java.time.Duration;
+
+public class AmazonTest {
+    WebDriver driver;
+    String filePath = "C:\\Users\\Admin\\eclipse-workspace\\practice1\\testdata\\Products.xlsx"; // same folder में रखना
+
+    @BeforeMethod
+    public void setup() {
+        driver = new ChromeDriver();
+        driver.manage().window().maximize();
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
+        driver.get("https://www.amazon.in/");
+    }
+
+    @DataProvider(name = "productData")
+    public Object[][] getProductData() {
+        String product = ExcelUtils.getCellData(filePath, 1, 0); // 2nd row, 1st column
+        return new Object[][]{{product}};
+    }
+
+    @Test(dataProvider = "productData")
+    public void searchAndAddToCart(String productName) {
+        // Search product
+        driver.findElement(By.id("twotabsearchtextbox")).sendKeys(productName);
+        driver.findElement(By.id("nav-search-submit-button")).click();
+
+        // Click first product
+        driver.findElement(By.cssSelector("h2 a")).click();
+
+        // Switch to new tab
+        for (String handle : driver.getWindowHandles()) {
+            driver.switchTo().window(handle);
+        }
+
+        // Add to cart
+        driver.findElement(By.id("add-to-cart-button")).click();
+
+        // Assertion - check cart icon text is showing 1
+        String cartCount = driver.findElement(By.id("nav-cart-count")).getText();
+        Assert.assertEquals(cartCount, "1", "Product not added to cart!");
+    }
+
+    @AfterMethod
+    public void tearDown() {
+        driver.quit();
+    }
+}

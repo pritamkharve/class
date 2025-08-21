@@ -1,0 +1,38 @@
+package tests;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.testng.annotations.*;
+import utils.ExcelUtils;
+
+public class AmazonTest {
+    WebDriver driver;
+    String filePath = "src/test/resources/testdata.xlsx";
+
+    @BeforeMethod
+    public void setUp() {
+        driver = new ChromeDriver();
+        driver.manage().window().maximize();
+        driver.get("https://www.amazon.in");
+    }
+
+    @DataProvider(name = "productData")
+    public Object[][] getData() {
+        return new Object[][] {
+                { ExcelUtils.getCellData(filePath, 1, 0) }
+        };
+    }
+
+    @Test(dataProvider = "productData")
+    public void searchProduct(String productName) {
+        driver.findElement(By.id("twotabsearchtextbox")).sendKeys(productName);
+        driver.findElement(By.id("nav-search-submit-button")).click();
+        driver.findElement(By.cssSelector("div.s-main-slot div[data-component-type='s-search-result']")).click();
+    }
+
+    @AfterMethod
+    public void tearDown() {
+        driver.quit();
+    }
+}

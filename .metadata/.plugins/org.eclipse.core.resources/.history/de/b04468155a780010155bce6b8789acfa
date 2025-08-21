@@ -1,0 +1,59 @@
+package tests;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.testng.Assert;
+import org.testng.annotations.*;
+import utils.ExcelUtils;
+import java.time.Duration;
+import java.util.ArrayList;
+
+public class AmazonTest {
+
+    WebDriver driver;
+
+    @BeforeClass
+    public void setup() {
+        driver = new ChromeDriver();
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
+        driver.manage().window().maximize();
+    }
+
+    @DataProvider(name = "productData")
+    public Object[][] getData() {
+        String filePath = "testdata/products.xlsx";
+        String product = ExcelUtils.getCellValue(filePath, "Products", 1, 0);
+        return new Object[][]{{product}};
+    }
+
+    @Test(dataProvider = "productData")
+    public void addToCartTest(String productName) {
+        driver.get("https://www.amazon.in/");
+
+        // Search product
+        driver.findElement(By.id("twotabsearchtextbox")).sendKeys(productName);
+        driver.findElement(By.id("nav-search-submit-button")).click();
+
+        // Click first product
+        WebElement firstProduct = driver.findElement(By.xpath("//span[text()='Apple iPhone 13 (128GB) - Blue']"));
+        firstProduct.click();
+
+        // Switch to new tab
+        ArrayList<String> tabs = new ArrayList<>(driver.getWindowHandles());
+        driver.switchTo().window(tabs.get(1));
+
+        // Add to cart
+        driver.findElement(By.id("add-to-cart-button")).click();
+
+        // Assertion (cart count > 0)
+        String cartCount = driver.findElement(By.id("nav-cart-count")).getText();
+        Assert.assertTrue(Integer.parseInt(cartCount) > 0, "Cart is empty!");
+    }
+
+    @AfterClass
+    public void tearDown() {
+        driver.quit();
+    }
+}

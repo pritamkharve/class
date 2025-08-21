@@ -1,0 +1,30 @@
+package pages;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+
+public class CartPage {
+    WebDriver driver;
+
+    By cartCount = By.id("nav-cart-count");
+    By cartButton = By.id("nav-cart");
+    By cartItems = By.xpath("//span[@class='a-truncate-cut']");
+
+    public CartPage(WebDriver driver) {
+        this.driver = driver;
+    }
+
+    public int getCartItemCount() {
+        return Integer.parseInt(driver.findElement(cartCount).getText());
+    }
+
+    public void goToCart() {
+        driver.findElement(cartButton).click();
+    }
+
+    public void printCartItems() {
+        driver.findElements(cartItems).forEach(item -> 
+            System.out.println("Cart Item: " + item.getText())
+        );
+    }
+}

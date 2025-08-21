@@ -1,0 +1,27 @@
+package utils;
+
+import java.io.FileInputStream;
+import org.apache.poi.ss.usermodel.*;
+
+public class ExcelUtils {
+
+    public static String getCellValue(String filePath, String sheetName, int rowNum, int colNum) {
+        String value = "";
+        try {
+            FileInputStream fis = new FileInputStream(filePath);
+            Workbook wb = WorkbookFactory.create(fis);
+            Sheet sheet = wb.getSheet(sheetName);
+            value = sheet.getRow(rowNum).getCell(colNum).getStringCellValue();
+            wb.close();
+            fis.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return value;
+    }
+
+	public static Object[][] getData(String string) {
+		// TODO Auto-generated method stub
+		return null;
+	}
+}

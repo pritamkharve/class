@@ -1,0 +1,41 @@
+package tests;
+
+import org.testng.annotations.DataProvider;
+import org.testng.annotations.Test;
+import pages.HomePage;
+import pages.ProductPage;
+import pages.SearchResultsPage;
+import utils.ExcelUtils;
+
+public class AmazonTest extends BaseTest {
+
+    @DataProvider(name = "productsData")
+    public Object[][] getData() {
+        String filePath = System.getProperty("user.dir") + "\\testdata\\products.xlsx";
+        return ExcelUtils.getExcelData(filePath, "Sheet1");
+    }
+
+    @Test(dataProvider = "productsData")
+    public void searchAndAddProducts(String productName) throws InterruptedException {
+        HomePage homePage = new HomePage(driver);
+        SearchResultsPage searchResultsPage = new SearchResultsPage(driver);
+        ProductPage productPage = new ProductPage(driver);
+
+        // Search product
+        homePage.searchProduct(productName);
+
+        // Click first product
+        searchResultsPage.clickFirstProduct();
+
+        // Switch to product tab
+        for (String handle : driver.getWindowHandles()) {
+            driver.switchTo().window(handle);
+        }
+
+        // Add to cart
+        productPage.scrollAndAddToCart();
+
+        // Back to homepage
+        driver.get("https://www.amazon.in");
+    }
+}

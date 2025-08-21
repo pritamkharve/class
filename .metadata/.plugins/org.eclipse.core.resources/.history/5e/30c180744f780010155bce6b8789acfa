@@ -1,0 +1,53 @@
+package tests;
+
+import org.testng.annotations.*;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import pages.HomePage;
+import pages.ProductPage;
+import utils.ExcelUtils;
+
+import java.time.Duration;
+import java.util.ArrayList;
+
+public class AmazonTest {
+    WebDriver driver;
+    HomePage homePage;
+    ProductPage productPage;
+
+    @BeforeMethod
+    public void setup() {
+        driver = new ChromeDriver();
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
+        driver.manage().window().maximize();
+        driver.get("https://www.amazon.in");
+        homePage = new HomePage(driver);
+        productPage = new ProductPage(driver);
+    }
+
+    @DataProvider(name = "productData")
+    public Object[][] getProducts() throws Exception {
+        return ExcelUtils.getData("testdata/Products.xlsx", "Sheet1");
+    }
+
+    @Test(dataProvider = "productData")
+    public void searchAndAddToCart(String productName) {
+        homePage.searchProduct(productName);
+        productPage.selectFirstProduct();
+
+        // Switch to new tab
+        ArrayList<String> tabs = new ArrayList<>(driver.getWindowHandles());
+        driver.switchTo().window(tabs.get(1));
+
+        productPage.addToCart();
+
+        // Close product tab and go back to home
+        driver.close();
+        driver.switchTo().window(tabs.get(0));
+    }
+
+    @AfterMethod
+    public void tearDown() {
+        driver.quit();
+    }
+}

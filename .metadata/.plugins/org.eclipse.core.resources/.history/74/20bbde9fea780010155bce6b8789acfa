@@ -1,0 +1,26 @@
+package pages;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.PageFactory;
+
+public class ProductPage {
+    WebDriver driver;
+
+    public ProductPage(WebDriver driver) {
+        this.driver = driver;
+        PageFactory.initElements(driver, this);
+    }
+
+    // Dynamic XPath for first matching product title
+    public void selectFirstProduct(String productName) {
+        WebElement productLink = driver.findElement(By.xpath("//span[contains(text(),'"+productName+"')]/ancestor::a"));
+        productLink.click();
+    }
+
+    public void addToCart() {
+        WebElement addToCartBtn = driver.findElement(By.id("add-to-cart-button"));
+        addToCartBtn.click();
+    }
+}

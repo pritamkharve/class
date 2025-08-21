@@ -1,0 +1,40 @@
+package pages;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.Keys;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+
+public class HomePage {
+    private WebDriver driver;
+
+    private By searchBox = By.id("twotabsearchtextbox");
+    private By submitBtn = By.id("nav-search-submit-button");
+    private By amazonLogo = By.id("nav-logo-sprites");
+
+    public HomePage(WebDriver driver) {
+        this.driver = driver;
+    }
+
+    public void openHome() {
+        driver.get("https://www.amazon.in/");
+    }
+
+    public void search(String query) {
+        WebElement box = driver.findElement(searchBox);
+        box.clear();
+        box.sendKeys(query);
+        // Either press Enter or click submit button
+        box.sendKeys(Keys.ENTER);
+        // driver.findElement(submitBtn).click();
+    }
+
+    public void clickLogoToHome() {
+        driver.findElement(amazonLogo).click();
+    }
+
+	public void searchProduct(String product) {
+		// TODO Auto-generated method stub
+		
+	}
+}

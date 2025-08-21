@@ -1,0 +1,45 @@
+package tests;
+
+ 
+
+	import org.openqa.selenium.WebDriver;
+	import org.openqa.selenium.chrome.ChromeDriver;
+	import org.testng.annotations.*;
+	import pages.HomePage;
+	import pages.ProductPage;
+import utils.ExcelUtils;
+
+import java.time.Duration;
+
+	public class AmazonTest {
+	    WebDriver driver;
+	    String filePath = "testdata/SearchData.xlsx";
+
+	    @BeforeClass
+	    public void setUp() {
+	        driver = new ChromeDriver();
+	        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
+	        driver.manage().window().maximize();
+	        driver.get("https://www.amazon.in");
+	    }
+
+	    @Test
+	    public void searchAndAddToCart() {
+	        String keyword = ExcelUtils.getSearchKeyword("C:\\Users\\HP\\eclipse-workspace\\amazon\\testdata\\SearchData.xlsx", "SearchData.xlsx");
+	    //	String keyword = ExcelUtils.getSearchKeyword(System.getProperty("user.dir") + "/src/test/java/testdata/SearchData.xlsx", "SearchData");
+
+	        HomePage home = new HomePage(driver);
+	        home.searchProduct(keyword);
+
+	        ProductPage product = new ProductPage(driver);
+	        product.clickFirstProduct();
+	        product.addToCart();
+	    }
+
+	    @AfterClass
+	    public void tearDown() {
+	        driver.quit();
+	    }
+	}
+
+

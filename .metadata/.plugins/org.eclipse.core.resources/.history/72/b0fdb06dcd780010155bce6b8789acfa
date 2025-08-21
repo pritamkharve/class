@@ -1,0 +1,18 @@
+package pages;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+
+public class SearchResultPage {
+    WebDriver driver;
+
+    
+    By firstProduct = By.xpath("(//*[text()='LG 242 L 3 Star Smart Inverter Frost-Free Double Door Refrigerator (GL-I292RPZX, Shiny Steel, Door Cooling+)'])[1]");
+    public SearchResultPage(WebDriver driver) {
+        this.driver = driver;
+    }
+
+    public void clickFirstProduct() {
+        driver.findElement(firstProduct).click();
+    }
+}

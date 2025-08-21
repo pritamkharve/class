@@ -1,0 +1,19 @@
+package pages;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+
+public class SearchResultPage {
+    WebDriver driver;
+
+    
+    By firstProduct = By.xpath("((//*[text()='IFB 187L 4 Star Direct Cool Advanced Inverter Single Door Refrigerator (IFBDC-2134DBNED, Divine Bliss-Blue, Humidity Controller, Extraordinary Space with Base Drawer)'])[2])");
+
+    public SearchResultPage(WebDriver driver) {
+        this.driver = driver;
+    }
+
+    public void clickFirstProduct() {
+        driver.findElement(firstProduct).click();
+    }
+}

@@ -1,0 +1,28 @@
+package pages;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+
+public class ProductPage {
+    WebDriver driver;
+
+    By firstProduct = By.xpath("(//div[@data-component-type='s-search-result'])[1]//h2/a");
+    By addToCartButton = By.id("add-to-cart-button");
+    By amazonLogo = By.id("nav-logo-sprites");
+
+    public ProductPage(WebDriver driver) {
+        this.driver = driver;
+    }
+
+    public void selectFirstProduct() {
+        driver.findElement(firstProduct).click();
+    }
+
+    public void addToCart() {
+        driver.findElement(addToCartButton).click();
+    }
+
+    public void goToHomePage() {
+        driver.findElement(amazonLogo).click();
+    }
+}

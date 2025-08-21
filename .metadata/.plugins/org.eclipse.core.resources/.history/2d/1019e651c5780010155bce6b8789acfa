@@ -1,0 +1,43 @@
+package tests;
+
+import org.testng.annotations.*;
+import pages.HomePage;
+import pages.ProductPage;
+import utils.BaseTest;
+
+public class AmazonTest extends BaseTest {
+
+    HomePage home;
+    ProductPage product;
+
+    @BeforeClass
+    public void start() {
+        setup();
+        home = new HomePage(driver);
+        product = new ProductPage(driver);
+    }
+
+    @DataProvider(name = "products")
+    public Object[][] getProducts() {
+        return new Object[][] {
+            {"Samsung Galaxy S23"},
+            {"Sony Headphones"}
+        };
+    }
+
+    @Test(dataProvider = "products")
+    public void searchAndAddToCart(String productName) throws Exception {
+        home.searchProduct(productName);
+        product.selectFirstProduct();
+        product.switchToNewTab();
+        product.addToCart();
+        driver.close(); // close product tab
+        driver.switchTo().window(driver.getWindowHandles().iterator().next()); // switch back
+        product.goHome();
+    }
+
+    @AfterClass
+    public void end() {
+        teardown();
+    }
+}

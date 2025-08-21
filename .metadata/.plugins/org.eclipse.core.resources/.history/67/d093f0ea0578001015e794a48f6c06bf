@@ -1,0 +1,19 @@
+package pages;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+
+public class SearchResultPage {
+    WebDriver driver;
+
+    
+    By firstProduct = By.xpath("        IFB 241L 3 Star Tru Convertible 10-in-1 Advanced Inverter Frost Free Double Door Refrigerator (IFBFF-2913DKSET, Metal Black, 360 Degree Cooling, Extraordinary Space)       ");
+
+    public SearchResultPage(WebDriver driver) {
+        this.driver = driver;
+    }
+
+    public void clickFirstProduct() {
+        driver.findElement(firstProduct).click();
+    }
+}

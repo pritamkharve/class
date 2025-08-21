@@ -1,0 +1,65 @@
+package tests;
+
+ import org.openqa.selenium.WebDriver;
+ import org.openqa.selenium.chrome.ChromeDriver;
+import org.testng.annotations.*;
+import pages.*;
+import utils.ExcelUtils;
+
+import java.time.Duration;
+ 
+public class AmazonTest {
+    WebDriver driver;
+    String filePath = System.getProperty("user.dir") + "\\testdata\\SearchData.xlsx";
+
+    @BeforeClass
+    public void setUp() {
+        driver = new ChromeDriver();
+        driver.manage().window().maximize();
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
+        driver.get("https://www.amazon.in");
+     // Bot detection handle
+//        try {
+//            WebElement continueBtn = driver.findElement(By.xpath("//span[contains(text(),'Continue shopping')]/ancestor::span/preceding-sibling::input | //button[normalize-space()='Continue shopping']"));
+//            continueBtn.click();
+//            System.out.println("Bot check handled successfully.");
+//        } catch (NoSuchElementException e) {
+//            System.out.println("No bot check found, continuing normally.");
+//        }
+
+    }
+    
+
+    @Test
+    public void searchAndAddProducts() {
+        HomePage home = new HomePage(driver);
+        SearchResultPage results = new SearchResultPage(driver);
+        ProductPage product = new ProductPage(driver);
+
+        for (int i = 1; i <= 2; i++) { // 1 to 2 because row 0 is header
+            String productName = ExcelUtils.getData(filePath, i, 0);
+
+           
+            home.searchProduct(productName);
+
+            
+            results.clickFirstProduct();
+
+            
+            for (String handle : driver.getWindowHandles()) {
+                driver.switchTo().window(handle);
+            }
+
+            
+            product.addToCart();
+
+            
+            product.goToHomePage();
+        }
+    }
+
+//    @AfterClass
+//    public void tearDown() {
+//        driver.quit();
+//    }
+}

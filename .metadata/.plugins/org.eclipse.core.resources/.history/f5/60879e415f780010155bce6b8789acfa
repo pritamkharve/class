@@ -1,0 +1,55 @@
+package tests;
+
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.testng.Assert;
+import org.testng.annotations.*;
+import pages.HomePage;
+import pages.ProductPage;
+import utils.ExcelUtils;
+
+import java.io.IOException;
+import java.time.Duration;
+
+public class AmazonTest {
+    WebDriver driver;
+    HomePage home;
+    ProductPage product;
+
+    @BeforeMethod
+    public void setup() {
+        driver = new ChromeDriver();
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
+        driver.manage().window().maximize();
+        driver.get("https://www.amazon.in/");
+        home = new HomePage(driver);
+        product = new ProductPage(driver);
+    }
+
+    @DataProvider(name = "productData")
+    public Object[][] getData() throws IOException {
+        return ExcelUtils.getData("testdata/Products.xlsx");
+    }
+
+    @Test(dataProvider = "productData")
+    public void searchAndAddToCart(String productName) {
+        home.searchProduct(productName);
+        product.selectFirstProduct();
+
+        // Switch to new tab
+        for (String handle : driver.getWindowHandles()) {
+            driver.switchTo().window(handle);
+        }
+
+        product.addToCart();
+
+        // Assertion
+        String pageTitle = driver.getTitle();
+        Assert.assertTrue(pageTitle.contains("Amazon"), "Add to Cart failed!");
+    }
+
+    @AfterMethod
+    public void tearDown() {
+        driver.quit();
+    }
+}
